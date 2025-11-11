@@ -1,4 +1,7 @@
 <?php
+use Illuminate\Support\Facades\Facade;
+use Spatie\Permission\Models\Permission; 
+use Spatie\Permission\Models\Role;
 
 return [
 
@@ -122,5 +125,9 @@ return [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
+    'aliases' => Facade::defaultAliases()->merge([
+        'Permission' => Permission::class,
+        'Role' => Role::class, 
 
+    ])->toArray(),
 ];

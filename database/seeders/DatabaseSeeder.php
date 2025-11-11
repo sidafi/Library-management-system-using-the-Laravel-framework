@@ -15,11 +15,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // Pastikan hanya ini yang ada di run():
+        $this->call([
+            PerpustakaanSeeder::class,
         ]);
+
+        // JANGAN ADA kode lain yang mendeklarasikan class PerpustakaanSeeder di sini.
     }
 }
