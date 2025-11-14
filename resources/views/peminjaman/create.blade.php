@@ -1,7 +1,11 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Tambah Peminjaman Baru') }}
+            @if(Auth::user()->hasRole('mahasiswa'))
+                {{ __('Ajukan Peminjaman') }}
+            @else
+                {{ __('Tambah Peminjaman Baru') }}
+            @endif
         </h2>
     </x-slot>
 
@@ -74,10 +78,17 @@
                     </div>
 
                     <div class="flex items-center justify-end mt-6 pt-4 border-t">
-                        <a href="{{ route('peminjaman.index') }}" class="text-gray-600 hover:text-gray-900 mr-4">Batal</a>
-                        <x-primary-button class="bg-emerald-600 hover:bg-emerald-700">
-                            {{ __('Simpan Peminjaman') }}
-                        </x-primary-button>
+                        @if(Auth::user()->hasRole('mahasiswa'))
+                            <a href="{{ route('dashboard') }}" class="text-gray-600 hover:text-gray-900 mr-4">Batal</a>
+                            <x-primary-button class="bg-emerald-600 hover:bg-emerald-700">
+                                {{ __('Ajukan Peminjaman') }}
+                            </x-primary-button>
+                        @else
+                            <a href="{{ route('admin.peminjaman.index') }}" class="text-gray-600 hover:text-gray-900 mr-4">Batal</a>
+                            <x-primary-button class="bg-emerald-600 hover:bg-emerald-700">
+                                {{ __('Simpan Peminjaman') }}
+                            </x-primary-button>
+                        @endif
                     </div>
                 </form>
             </div>

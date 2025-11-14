@@ -91,20 +91,35 @@ class PeminjamanController extends Controller
             return back()->withErrors(['buku_id' => 'Anda sudah meminjam buku ini dan belum mengembalikannya']);
         }
 
-        Peminjaman::create([
-            'user_id' => $userId,
-            'buku_id' => $request->buku_id,
-            'tanggal_pinjam' => $request->tanggal_pinjam,
-            'tanggal_kembali' => $request->tanggal_kembali,
-            'status' => 'dipinjam',
-            'catatan' => $request->catatan,
-        ]);
+        // Jika mahasiswa, buat transaksi dengan status 'pending'
+        if (Auth::user()->hasRole('mahasiswa')) {
+            \App\Models\Transaksi::create([
+                'user_id' => $userId,
+                'buku_id' => $request->buku_id,
+                'tanggal_pinjam' => $request->tanggal_pinjam,
+                'tanggal_kembali' => $request->tanggal_kembali,
+                'status' => 'pending',
+            ]);
 
-        // Kurangi stok buku
-        $buku->decrement('stok');
+            return redirect()->route('dashboard')
+                ->with('success', 'Permintaan peminjaman berhasil diajukan. Tunggu persetujuan petugas.');
+        } else {
+            // Admin/Petugas langsung buat peminjaman
+            Peminjaman::create([
+                'user_id' => $userId,
+                'buku_id' => $request->buku_id,
+                'tanggal_pinjam' => $request->tanggal_pinjam,
+                'tanggal_kembali' => $request->tanggal_kembali,
+                'status' => 'dipinjam',
+                'catatan' => $request->catatan,
+            ]);
 
-        return redirect()->route('peminjaman.index')
-            ->with('success', 'Peminjaman berhasil dibuat');
+            // Kurangi stok buku
+            $buku->decrement('stok');
+
+            return redirect()->route('admin.peminjaman.index')
+                ->with('success', 'Peminjaman berhasil dibuat');
+        }
     }
 
     /**
@@ -165,7 +180,7 @@ class PeminjamanController extends Controller
 
         $peminjaman->update($request->all());
 
-        return redirect()->route('peminjaman.index')
+        return redirect()->route('admin.peminjaman.index')
             ->with('success', 'Peminjaman berhasil diperbarui');
     }
 
@@ -188,7 +203,7 @@ class PeminjamanController extends Controller
 
         $peminjaman->delete();
 
-        return redirect()->route('peminjaman.index')
+        return redirect()->route('admin.peminjaman.index')
             ->with('success', 'Peminjaman berhasil dihapus');
     }
 }

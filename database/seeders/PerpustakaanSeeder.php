@@ -17,10 +17,11 @@ class PerpustakaanSeeder extends Seeder
         $permissions = [
             'create-buku', 'read-buku', 'update-buku', 'delete-buku',
             'create-kategori', 'read-kategori', 'update-kategori', 'delete-kategori',
-            'manage-anggota', 'manage-transaksi', 'manage-user-role', 'read-laporan',
+            'read-anggota', 'manage-anggota', 'manage-transaksi', 'manage-user-role', 'read-laporan',
             'request-peminjaman', 'view-dashboard', 'manage-kategori', // Tambah 'manage-kategori' untuk route
             'create-peminjaman', 'read-peminjaman', 'update-peminjaman', 'delete-peminjaman',
-            'create-pengembalian', 'read-pengembalian', 'update-pengembalian', 'delete-pengembalian'
+            'create-pengembalian', 'read-pengembalian', 'update-pengembalian', 'delete-pengembalian',
+            'manage-own-profile' // Permission untuk mahasiswa mengelola profil sendiri
         ];
         foreach ($permissions as $permission) {
             Permission::findOrCreate($permission);
@@ -37,16 +38,20 @@ class PerpustakaanSeeder extends Seeder
         $petugasRole->syncPermissions([
             // CRUD Buku, Kategori, Transaksi, Read Laporan, View Dashboard
             'create-buku', 'read-buku', 'update-buku', 'delete-buku',
-            'manage-kategori', // CRUD Kategori
-            'manage-anggota', 'manage-transaksi', 'read-laporan', 'view-dashboard',
-            'read-peminjaman', 'update-peminjaman', // Read dan Update Peminjaman
+            'create-kategori', 'read-kategori', 'update-kategori', 'delete-kategori', // Individual permissions untuk CRUD kategori
+            'read-anggota', 'manage-transaksi', 'read-laporan', 'view-dashboard',
+            'create-peminjaman', 'read-peminjaman', 'update-peminjaman', 'delete-peminjaman', // CRUD Peminjaman
             'create-pengembalian', 'read-pengembalian', 'update-pengembalian', 'delete-pengembalian' // CRUD Pengembalian
         ]);
+
+        // Add read-only anggota access to petugas for viewing member list
+        $petugasRole->givePermissionTo('read-anggota');
 
         $mahasiswaRole->syncPermissions([
             // Read Buku/Kategori, Request Peminjaman, View Dashboard
             'read-buku', 'read-kategori', 'request-peminjaman', 'view-dashboard',
-            'create-peminjaman' // Create Peminjaman (request)
+            'create-peminjaman', // Create Peminjaman (request)
+            'manage-own-profile' // CRUD profil sendiri
         ]);
 
         // 4. Buat User Awal (Admin)

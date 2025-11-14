@@ -71,7 +71,7 @@
                     </div>
 
                     <div class="flex items-center justify-end mt-6 pt-4 border-t">
-                        <a href="{{ route('pengembalian.index') }}" class="text-gray-600 hover:text-gray-900 mr-4">Batal</a>
+                        <a href="{{ route('admin.pengembalian.index') }}" class="text-gray-600 hover:text-gray-900 mr-4">Batal</a>
                         <x-primary-button class="bg-emerald-600 hover:bg-emerald-700">
                             {{ __('Proses Pengembalian') }}
                         </x-primary-button>

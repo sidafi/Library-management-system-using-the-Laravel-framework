@@ -10,6 +10,9 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
                 <div class="flex justify-between items-center mb-6">
                     <h3 class="text-2xl font-semibold text-gray-700">Daftar Semua User (Admin, Petugas, Mahasiswa)</h3>
+                    <a href="{{ route('users.create') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg shadow-md">
+                        Tambah User
+                    </a>
                 </div>
 
                 @if(session('success'))
@@ -48,8 +51,9 @@
                                     @endif
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                    <a href="{{ route('users.edit', $user) }}" class="text-indigo-600 hover:text-indigo-900 mr-3">Edit Role</a>
-                                    
+                                    <a href="{{ route('users.show', $user) }}" class="text-blue-600 hover:text-blue-900 mr-3">Lihat</a>
+                                    <a href="{{ route('users.edit', $user) }}" class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</a>
+
                                     @if(Auth::id() != $user->id)
                                         <form action="{{ route('users.destroy', $user) }}" method="POST" class="inline">
                                             @csrf

@@ -10,11 +10,13 @@ use Illuminate\Support\Facades\Storage;
 
 class BukuController extends Controller
 {
-    // Middleware untuk semua kecuali index dan show (yang bisa diakses Mahasiswa)
+    // Middleware untuk granular permission control per method
     public function __construct()
     {
-        // Perlindungan ini diterapkan hanya pada method CRUD (create, store, edit, update, destroy)
-        $this->middleware('permission:create-buku')->except(['index', 'show']);
+        // Read methods (index, show) - no middleware, accessible to all authenticated users
+        // Create methods - require create-buku permission (applied at route level for efficiency)
+        // Update methods - require update-buku permission (applied at route level for efficiency)
+        // Delete methods - require delete-buku permission (applied at route level for efficiency)
     }
 
     /**
@@ -54,12 +56,15 @@ class BukuController extends Controller
             'penulis' => 'required|string|max:150',
             'stok' => 'required|integer|min:0', // Stok minimal 0
             'kategori_id' => 'required|exists:kategoris,id',
-            'cover' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', 
+            'cover' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'deskripsi' => 'nullable|string', 
         ]);
 
         if ($request->hasFile('cover')) {
-            $path = $request->file('cover')->store('public/covers');
-            $validated['cover_buku'] = str_replace('public/', 'storage/', $path);
+            // Store on `public` disk so files are saved to storage/app/public/covers
+            $path = $request->file('cover')->store('covers', 'public');
+            // Store DB path as 'storage/...' so asset('storage/...') works
+            $validated['cover_buku'] = 'storage/' . ltrim($path, '/');
         }
 
         Buku::create($validated);
@@ -102,18 +107,25 @@ class BukuController extends Controller
             'stok' => 'required|integer|min:0',
             'kategori_id' => 'required|exists:kategoris,id',
             'cover' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'deskripsi' => 'nullable|string',
         ]);
 
         // ... logic update cover ...
         if ($request->hasFile('cover')) {
-            if ($buku->cover_buku && Storage::exists(str_replace('storage/', 'public/', $buku->cover_buku))) {
-                Storage::delete(str_replace('storage/', 'public/', $buku->cover_buku));
+            // delete previous file from public disk if exists
+            if ($buku->cover_buku) {
+                $old = ltrim(preg_replace('#^storage/#', '', $buku->cover_buku), '/');
+                if ($old && Storage::disk('public')->exists($old)) {
+                    Storage::disk('public')->delete($old);
+                }
             }
-            $path = $request->file('cover')->store('public/covers');
-            $validated['cover_buku'] = str_replace('public/', 'storage/', $path);
+
+            // store new file on public disk
+            $path = $request->file('cover')->store('covers', 'public');
+            $validated['cover_buku'] = 'storage/' . ltrim($path, '/');
         } else {
-            // Hapus field cover_buku dari validated agar tidak menimpa dengan null jika tidak ada file baru
-             unset($validated['cover']); 
+            // ensure we don't overwrite cover_buku when no file uploaded
+            unset($validated['cover']);
         }
 
 
@@ -130,9 +142,12 @@ class BukuController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        // Hapus file cover jika ada
-        if ($buku->cover_buku && Storage::exists(str_replace('storage/', 'public/', $buku->cover_buku))) {
-            Storage::delete(str_replace('storage/', 'public/', $buku->cover_buku));
+        // Hapus file cover jika ada (dari public disk)
+        if ($buku->cover_buku) {
+            $old = ltrim(preg_replace('#^storage/#', '', $buku->cover_buku), '/');
+            if ($old && Storage::disk('public')->exists($old)) {
+                Storage::disk('public')->delete($old);
+            }
         }
 
         $buku->delete();

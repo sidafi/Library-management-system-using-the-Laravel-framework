@@ -8,7 +8,7 @@
     <div class="py-12">
         <div class="max-w-2xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
-                <form action="{{ route('kategori.update', $kategori) }}" method="POST">
+                <form action="{{ route('admin.kategori.update', $kategori) }}" method="POST">
                     @csrf
                     @method('PUT')
 
@@ -18,11 +18,7 @@
                         <x-input-error :messages="$errors->get('nama')" class="mt-2" />
                     </div>
 
-                    <div class="mb-4">
-                        <x-input-label for="jumlah_buku" :value="__('Jumlah Buku')" />
-                        <x-text-input id="jumlah_buku" class="block mt-1 w-full" type="number" name="jumlah_buku" :value="old('jumlah_buku', $kategori->jumlah_buku)" required min="0" />
-                        <x-input-error :messages="$errors->get('jumlah_buku')" class="mt-2" />
-                    </div>
+                    {{-- Jumlah buku akan dihitung otomatis berdasarkan stok buku di kategori ini. --}}
 
                     <div class="flex items-center justify-end mt-4">
                         <a href="{{ route('kategori.index') }}" class="text-gray-600 hover:text-gray-900 mr-4">Batal</a>

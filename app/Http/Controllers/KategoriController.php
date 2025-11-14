@@ -24,8 +24,22 @@ class KategoriController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        $kategoris = Kategori::all();
+    $kategoris = Kategori::withCount('bukus')->withSum('bukus', 'stok')->get();
         return view('kategori.index', compact('kategoris'));
+    }
+
+    /**
+     * Menampilkan detail kategori (read-only).
+     */
+    public function show(Kategori $kategori)
+    {
+        if (!auth()->user()->can('read-kategori')) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        // Eager load buku relation for the show view
+        $kategori->load('bukus');
+        return view('kategori.show', compact('kategori'));
     }
 
     /**
@@ -50,10 +64,10 @@ class KategoriController extends Controller
 
         $validated = $request->validate([
             'nama' => 'required|string|max:100|unique:kategoris',
-            'jumlah_buku' => 'required|integer|min:0',
+            // jumlah_buku is computed from buku stok; not required on create
         ]);
 
-        Kategori::create($validated);
+        Kategori::create(['nama' => $validated['nama']]);
         return redirect()->route('kategori.index')->with('success', 'Kategori berhasil ditambahkan.');
     }
 
@@ -79,10 +93,10 @@ class KategoriController extends Controller
 
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:100', Rule::unique('kategoris')->ignore($kategori->id)],
-            'jumlah_buku' => 'required|integer|min:0',
+            // jumlah_buku is computed dynamically; do not accept manual input
         ]);
 
-        $kategori->update($validated);
+        $kategori->update(['nama' => $validated['nama']]);
         return redirect()->route('kategori.index')->with('success', 'Kategori berhasil diperbarui.');
     }
 

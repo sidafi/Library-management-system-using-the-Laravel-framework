@@ -48,20 +48,24 @@
                                     </span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                    {{-- Tombol Toggle Status --}}
-                                    <form action="{{ route('anggota.toggleStatus', $anggota) }}" method="POST" class="inline">
-                                        @csrf
-                                        <button type="submit" class="text-yellow-600 hover:text-yellow-900 mr-3">
-                                            {{ $anggota->status_aktif ? 'Nonaktifkan' : 'Aktifkan' }}
-                                        </button>
-                                    </form>
-                                    
-                                    @can('delete-users')
-                                        <form action="{{ route('users.destroy', $anggota) }}" method="POST" class="inline">
+                                    @can('manage-anggota')
+                                        {{-- Tombol Toggle Status --}}
+                                        <form action="{{ route('anggota.toggleStatus', $anggota) }}" method="POST" class="inline">
                                             @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-red-600 hover:text-red-900" onclick="return confirm('Hapus user {{ $anggota->name }}?')">Hapus Permanen</button>
+                                            <button type="submit" class="text-yellow-600 hover:text-yellow-900 mr-3">
+                                                {{ $anggota->status_aktif ? 'Nonaktifkan' : 'Aktifkan' }}
+                                            </button>
                                         </form>
+
+                                        @can('delete-users')
+                                            <form action="{{ route('users.destroy', $anggota) }}" method="POST" class="inline">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-red-600 hover:text-red-900" onclick="return confirm('Hapus user {{ $anggota->name }}?')">Hapus Permanen</button>
+                                            </form>
+                                        @endcan
+                                    @else
+                                        <span class="text-gray-500">Hanya Baca</span>
                                     @endcan
                                 </td>
                             </tr>

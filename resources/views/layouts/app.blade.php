@@ -32,5 +32,9 @@
                 {{ $slot }}
             </main>
         </div>
+
+        {{-- Stack for page-specific scripts --}}
+        @stack('scripts')
+
     </body>
 </html>

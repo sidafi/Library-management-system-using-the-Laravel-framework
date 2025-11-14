@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Transaksi;
 use Illuminate\Http\Request;
-// Asumsi menggunakan package seperti Spatie Media Library atau laravel-excel
-// use Barryvdh\DomPDF\Facade\Pdf; 
-// use Maatwebsite\Excel\Facades\Excel; 
+use Barryvdh\DomPDF\Facade\Pdf;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\TransaksiExport; 
 
 class LaporanController extends Controller
 {
@@ -40,16 +40,19 @@ class LaporanController extends Controller
     public function exportPdf(Request $request)
     {
         // Logika query sama seperti index()
-        $laporans = Transaksi::with(['user', 'buku'])
-                        ->whereDate('tanggal_pinjam', '>=', $request->start_date)
-                        ->whereDate('tanggal_pinjam', '<=', $request->end_date)
-                        ->get();
+        $query = Transaksi::with(['user', 'buku']);
+
+        // Filter berdasarkan periode (jika ada input)
+        if ($request->filled('start_date') && $request->filled('end_date')) {
+            $query->whereDate('tanggal_pinjam', '>=', $request->start_date)
+                  ->whereDate('tanggal_pinjam', '<=', $request->end_date);
+        }
+
+        $laporans = $query->latest('tanggal_pinjam')->get();
         
-        // --- Implementasi PDF (Asumsi menggunakan DomPDF) ---
-        // $pdf = PDF::loadView('laporan.pdf_template', compact('laporans'));
-        // return $pdf->download('laporan_peminjaman_' . now()->format('Ymd') . '.pdf');
-        
-        return back()->with('success', 'Fungsi ekspor PDF berhasil dieksekusi (memerlukan package PDF).');
+        // Generate PDF menggunakan DomPDF
+        $pdf = Pdf::loadView('laporan.pdf_template', compact('laporans'));
+        return $pdf->download('laporan_peminjaman_' . now()->format('Ymd_His') . '.pdf');
     }
 
     /**
@@ -58,14 +61,17 @@ class LaporanController extends Controller
     public function exportExcel(Request $request)
     {
         // Logika query sama seperti index()
-        $laporans = Transaksi::with(['user', 'buku'])
-                        ->whereDate('tanggal_pinjam', '>=', $request->start_date)
-                        ->whereDate('tanggal_pinjam', '<=', $request->end_date)
-                        ->get();
+        $query = Transaksi::with(['user', 'buku']);
 
-        // --- Implementasi Excel (Asumsi menggunakan Maatwebsite) ---
-        // return Excel::download(new TransaksiExport($laporans), 'laporan_peminjaman.xlsx');
+        // Filter berdasarkan periode (jika ada input)
+        if ($request->filled('start_date') && $request->filled('end_date')) {
+            $query->whereDate('tanggal_pinjam', '>=', $request->start_date)
+                  ->whereDate('tanggal_pinjam', '<=', $request->end_date);
+        }
 
-        return back()->with('success', 'Fungsi ekspor Excel berhasil dieksekusi (memerlukan package Excel).');
+        $laporans = $query->latest('tanggal_pinjam')->get();
+
+        // Download Excel menggunakan Maatwebsite
+        return Excel::download(new TransaksiExport($laporans), 'laporan_peminjaman_' . now()->format('Ymd_His') . '.xlsx');
     }
 }

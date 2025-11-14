@@ -26,6 +26,46 @@ class UserController extends Controller
     }
 
     /**
+     * Menampilkan form untuk membuat user baru.
+     */
+    public function create()
+    {
+        $roles = Role::all();
+        return view('users.create', compact('roles'));
+    }
+
+    /**
+     * Menyimpan user baru ke database.
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|string|min:8|confirmed',
+            'role' => 'required|exists:roles,name',
+        ]);
+
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+        ]);
+
+        $user->assignRole($request->role);
+
+        return redirect()->route('users.index')->with('success', 'User berhasil dibuat.');
+    }
+
+    /**
+     * Menampilkan detail user tertentu.
+     */
+    public function show(User $user)
+    {
+        return view('users.show', compact('user'));
+    }
+
+    /**
      * Menampilkan form untuk mengedit user (terutama role-nya).
      */
     public function edit(User $user)

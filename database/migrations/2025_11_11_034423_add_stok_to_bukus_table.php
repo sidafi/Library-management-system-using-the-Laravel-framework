@@ -12,7 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('bukus', function (Blueprint $table) {
-            $table->integer('stok')->default(0);
+            if (!Schema::hasColumn('bukus', 'stok')) {
+                $table->integer('stok')->default(0);
+            }
         });
     }
 

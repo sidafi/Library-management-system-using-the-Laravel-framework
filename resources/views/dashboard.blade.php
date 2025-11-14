@@ -51,10 +51,95 @@
                     </div>
 
                     <h3 class="text-xl font-semibold mb-4 border-b pb-2 text-gray-700">Aktivitas Peminjaman Bulanan (Dummy Chart)</h3>
-                    {{-- Di sini Anda akan mengintegrasikan Chart.js menggunakan data $chart_labels dan $chart_data --}}
+                    {{-- Chart.js: Grafik Peminjaman vs Pengembalian (dummy, update berkala untuk simulasi real-time) --}}
                     <div class="p-4 bg-gray-50 rounded-lg border">
-                        <p class="text-gray-500">Integrasi Chart.js akan muncul di sini (misalnya: Grafik Peminjaman vs Pengembalian).</p>
+                        <canvas id="monthlyActivityChart" width="400" height="180"></canvas>
                     </div>
+
+                    @push('scripts')
+                    <!-- Chart.js CDN -->
+                    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+                    <script>
+                        (function () {
+                            // Labels bulan (Jan - Dec)
+                            const labels = [
+                                'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                                'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+                            ];
+
+                            // Generate dummy initial data (0-50)
+                            function randomData() {
+                                return labels.map(() => Math.floor(Math.random() * 40) + 5);
+                            }
+
+                            const borrowData = randomData();
+                            const returnData = randomData();
+
+                            const ctx = document.getElementById('monthlyActivityChart').getContext('2d');
+                            const monthlyChart = new Chart(ctx, {
+                                type: 'line',
+                                data: {
+                                    labels: labels,
+                                    datasets: [
+                                        {
+                                            label: 'Peminjaman',
+                                            data: borrowData,
+                                            borderColor: 'rgba(59,130,246,0.9)',
+                                            backgroundColor: 'rgba(59,130,246,0.2)',
+                                            tension: 0.3,
+                                            fill: true,
+                                            pointRadius: 3,
+                                        },
+                                        {
+                                            label: 'Pengembalian',
+                                            data: returnData,
+                                            borderColor: 'rgba(16,185,129,0.9)',
+                                            backgroundColor: 'rgba(16,185,129,0.15)',
+                                            tension: 0.3,
+                                            fill: true,
+                                            pointRadius: 3,
+                                        }
+                                    ]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    plugins: {
+                                        legend: { position: 'top' },
+                                    },
+                                    scales: {
+                                        y: {
+                                            beginAtZero: true,
+                                            ticks: { stepSize: 10 }
+                                        }
+                                    }
+                                }
+                            });
+
+                            // Simulate real-time updates every 5 seconds by shifting values slightly
+                            function simulateUpdate() {
+                                for (let i = 0; i < labels.length; i++) {
+                                    // small random walk + clamp
+                                    borrowData[i] = Math.max(0, borrowData[i] + (Math.floor(Math.random() * 11) - 5));
+                                    returnData[i] = Math.max(0, returnData[i] + (Math.floor(Math.random() * 11) - 5));
+                                }
+                                monthlyChart.data.datasets[0].data = borrowData;
+                                monthlyChart.data.datasets[1].data = returnData;
+                                monthlyChart.update('active');
+                            }
+
+                            // Update interval (5s) - you can increase/decrease as needed
+                            const intervalMs = 5000;
+                            const updater = setInterval(simulateUpdate, intervalMs);
+
+                            // Clean up when navigating away (Turbo/SPA scenarios)
+                            window.addEventListener('beforeunload', function () {
+                                clearInterval(updater);
+                            });
+                        })();
+                    </script>
+                    @endpush
 
                     @endhasanyrole
 

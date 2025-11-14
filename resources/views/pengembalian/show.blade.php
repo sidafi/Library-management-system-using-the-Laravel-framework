@@ -79,7 +79,11 @@
                 </div>
 
                 <div class="mt-8 pt-4 border-t flex justify-between">
-                    <a href="{{ route('pengembalian.index') }}" class="text-gray-600 hover:text-gray-900">← Kembali ke Daftar Pengembalian</a>
+                    @can('read-pengembalian')
+                        <a href="{{ route('admin.pengembalian.index') }}" class="text-gray-600 hover:text-gray-900">← Kembali ke Daftar Pengembalian</a>
+                    @else
+                        <a href="{{ route('dashboard') }}" class="text-gray-600 hover:text-gray-900">← Kembali</a>
+                    @endcan
 
                     <a href="{{ route('pengembalian.edit', $pengembalian) }}" class="text-indigo-600 hover:text-indigo-900 font-medium">Edit Pengembalian</a>
                 </div>

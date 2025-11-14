@@ -12,7 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('bukus', function (Blueprint $table) {
-            $table->foreignId('kategori_id')->constrained('kategoris')->onDelete('cascade');
+            if (!Schema::hasColumn('bukus', 'kategori_id')) {
+                $table->foreignId('kategori_id')->constrained('kategoris')->onDelete('cascade');
+            }
         });
     }
 

@@ -84,7 +84,7 @@ class PengembalianController extends Controller
         // Kembalikan stok buku
         $peminjaman->buku->increment('stok');
 
-        return redirect()->route('pengembalian.index')
+        return redirect()->route('admin.pengembalian.index')
             ->with('success', 'Pengembalian berhasil diproses');
     }
 
@@ -124,7 +124,7 @@ class PengembalianController extends Controller
 
         $pengembalian->update($request->all());
 
-        return redirect()->route('pengembalian.index')
+        return redirect()->route('admin.pengembalian.index')
             ->with('success', 'Pengembalian berhasil diperbarui');
     }
 
@@ -144,7 +144,7 @@ class PengembalianController extends Controller
 
         $pengembalian->delete();
 
-        return redirect()->route('pengembalian.index')
+        return redirect()->route('admin.pengembalian.index')
             ->with('success', 'Pengembalian berhasil dihapus');
     }
 }

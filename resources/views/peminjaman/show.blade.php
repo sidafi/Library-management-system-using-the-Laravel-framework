@@ -74,10 +74,14 @@
                 </div>
 
                 <div class="mt-8 pt-4 border-t flex justify-between">
-                    <a href="{{ route('peminjaman.index') }}" class="text-gray-600 hover:text-gray-900">← Kembali ke Daftar Peminjaman</a>
+                    @can('read-peminjaman')
+                        <a href="{{ route('admin.peminjaman.index') }}" class="text-gray-600 hover:text-gray-900">← Kembali ke Daftar Peminjaman</a>
+                    @else
+                        <a href="{{ route('dashboard') }}" class="text-gray-600 hover:text-gray-900">← Kembali</a>
+                    @endcan
 
                     @can('update-peminjaman')
-                        <a href="{{ route('peminjaman.edit', $peminjaman) }}" class="text-indigo-600 hover:text-indigo-900 font-medium">Edit Peminjaman</a>
+                        <a href="{{ route('admin.peminjaman.edit', $peminjaman) }}" class="text-indigo-600 hover:text-indigo-900 font-medium">Edit Peminjaman</a>
                     @endcan
                 </div>
             </div>

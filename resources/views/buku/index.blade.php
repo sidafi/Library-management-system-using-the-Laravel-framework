@@ -39,7 +39,7 @@
                             @forelse($bukus as $buku)
                             <tr>
                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <img src="{{ asset($buku->cover_buku ?? 'images/default_cover.png') }}" alt="Cover" class="h-16 w-12 object-cover rounded">
+                                    <img src="{{ $buku->cover_url }}" alt="Cover" class="h-16 w-12 object-cover rounded">
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="text-sm font-bold text-gray-900">{{ $buku->judul }}</div>

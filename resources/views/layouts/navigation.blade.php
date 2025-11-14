@@ -1,4 +1,4 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100 shadow">
+ <nav x-data="{ open: false }" class="bg-white border-b border-gray-100 shadow">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
             <div class="flex">
@@ -11,45 +11,55 @@
                     </a>
                 </div>
 
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-nav-link>
+        <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+            <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+                {{ __('Dashboard') }}
+            </x-nav-link>
 
-                    {{-- BUKU (Read access untuk semua user, CRUD untuk Petugas/Admin) --}}
-                    @can('read-buku')
-                    <x-nav-link :href="route('buku.index')" :active="request()->routeIs('buku.index')">
-                        {{ __('Koleksi Buku') }}
-                    </x-nav-link>
-                    @endcan
-                    
-                    {{-- KATEGORI (Khusus Petugas & Admin) --}}
-                    @can('manage-kategori')
-                    <x-nav-link :href="route('kategori.index')" :active="request()->routeIs('kategori.*')">
-                        {{ __('Kategori') }}
-                    </x-nav-link>
-                    @endcan
+            {{-- BUKU (Read access untuk semua user, CRUD untuk Petugas/Admin) --}}
+            @can('read-buku')
+            <x-nav-link :href="route('buku.index')" :active="request()->routeIs('buku.index')">
+                {{ __('Koleksi Buku') }}
+            </x-nav-link>
+            @endcan
 
-                    {{-- ANGGOTA (Khusus Petugas & Admin) --}}
-                    @can('manage-anggota')
-                    <x-nav-link :href="route('anggota.index')" :active="request()->routeIs('anggota.*')">
+            {{-- KATEGORI (Read untuk Mahasiswa, CRUD untuk Petugas & Admin) --}}
+            @can('read-kategori')
+            <x-nav-link :href="route('kategori.index')" :active="request()->routeIs('kategori.*') || request()->routeIs('admin.kategori.*')">
+                {{ __('Kategori') }}
+            </x-nav-link>
+            @endcan
+
+            {{-- ANGGOTA (CRUD Sendiri untuk Mahasiswa, Read/CRUD untuk Petugas & Admin) --}}
+            @if(Auth::user()->hasRole('mahasiswa'))
+            @can('manage-own-profile')
+            <x-nav-link :href="route('anggota.myProfile')" :active="request()->routeIs('anggota.myProfile') || request()->routeIs('anggota.editMyProfile')">
+                {{ __('Profil Saya') }}
+            </x-nav-link>
+            @endcan
+            @endif
+            @role('petugas')
+                @can('read-anggota')
+                    <x-nav-link :href="route('anggota.index')" :active="request()->routeIs('anggota.index')">
                         {{ __('Manajemen Anggota') }}
                     </x-nav-link>
-                    @endcan
-                    
-                    <!-- {{-- PEMINJAMAN (Sesuai Role) --}}
-                    @can('read-peminjaman')
-                    <x-nav-link :href="route('peminjaman.index')" :active="request()->routeIs('peminjaman.*')">
-                        {{ __('Manajemen Peminjaman') }}
-                    </x-nav-link>
-                    @endcan
+                @endcan
+            @endrole
 
-                    {{-- PENGEMBALIAN (Khusus Petugas & Admin) --}}
-                    @can('read-pengembalian')
-                    <x-nav-link :href="route('pengembalian.index')" :active="request()->routeIs('pengembalian.*')">
-                        {{ __('Manajemen Pengembalian') }}
-                    </x-nav-link>
-                    @endcan -->
+            @can('manage-anggota')
+            <x-nav-link :href="route('anggota.index')" :active="request()->routeIs('anggota.index')">
+                {{ __('Manajemen Anggota') }}
+            </x-nav-link>
+            @endcan
+
+            {{-- PEMINJAMAN (Create untuk Mahasiswa, CRUD untuk Petugas & Admin) --}}
+            @if(Auth::user()->hasRole('mahasiswa'))
+            @can('create-peminjaman')
+            <x-nav-link :href="route('peminjaman.create')" :active="request()->routeIs('peminjaman.create')">
+                {{ __('Ajukan Peminjaman') }}
+            </x-nav-link>
+            @endcan
+            @endif
 
                     {{-- TRANSAKSI (Khusus Petugas & Admin) --}}
                     @can('manage-transaksi')
@@ -120,8 +130,57 @@
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
-            
-            {{-- Tambahkan responsive links untuk semua menu di atas --}}
+
+            {{-- BUKU --}}
+            @can('read-buku')
+            <x-responsive-nav-link :href="route('buku.index')" :active="request()->routeIs('buku.index')">
+                {{ __('Koleksi Buku') }}
+            </x-responsive-nav-link>
+            @endcan
+
+            {{-- KATEGORI --}}
+            @can('read-kategori')
+            <x-responsive-nav-link :href="route('kategori.index')" :active="request()->routeIs('kategori.*') || request()->routeIs('admin.kategori.*')">
+                {{ __('Kategori') }}
+            </x-responsive-nav-link>
+            @endcan
+
+            {{-- ANGGOTA --}}
+            @if(Auth::user()->hasRole('mahasiswa'))
+            @can('manage-own-profile')
+            <x-responsive-nav-link :href="route('anggota.myProfile')" :active="request()->routeIs('anggota.myProfile') || request()->routeIs('anggota.editMyProfile')">
+                {{ __('Profil Saya') }}
+            </x-responsive-nav-link>
+            @endcan
+            @endif
+            @can('read-anggota')
+            <x-responsive-nav-link :href="route('anggota.index')" :active="request()->routeIs('anggota.index')">
+                {{ __('Manajemen Anggota') }}
+            </x-responsive-nav-link>
+            @endcan
+
+            {{-- PEMINJAMAN --}}
+            @if(Auth::user()->hasRole('mahasiswa'))
+            @can('create-peminjaman')
+            <x-responsive-nav-link :href="route('peminjaman.create')" :active="request()->routeIs('peminjaman.create')">
+                {{ __('Ajukan Peminjaman') }}
+            </x-responsive-nav-link>
+            @endcan
+            @endif
+
+            {{-- TRANSAKSI --}}
+            @can('manage-transaksi')
+            <x-responsive-nav-link :href="route('transaksi.index')" :active="request()->routeIs('transaksi.*')">
+                {{ __('Manajemen Transaksi') }}
+            </x-responsive-nav-link>
+            @endcan
+
+            {{-- LAPORAN --}}
+            @can('read-laporan')
+            <x-responsive-nav-link :href="route('laporan.index')" :active="request()->routeIs('laporan.*')">
+                {{ __('Laporan') }}
+            </x-responsive-nav-link>
+            @endcan
         </div>
 
         <div class="pt-4 pb-1 border-t border-gray-200">

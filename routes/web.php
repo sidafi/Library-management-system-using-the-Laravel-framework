@@ -47,6 +47,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // KATEGORI: Read untuk Mahasiswa
+    Route::get('kategori', [KategoriController::class, 'index'])->name('kategori.index')->middleware('can:read-kategori');
+    // KATEGORI: Detail (show) - accessible to users with read-kategori
+    Route::get('kategori/{kategori}', [KategoriController::class, 'show'])->name('kategori.show')->middleware('can:read-kategori');
+
+    // ANGGOTA: Manajemen Profil Sendiri untuk Mahasiswa
+    Route::get('anggota/profile', [AnggotaController::class, 'myProfile'])->name('anggota.myProfile')->middleware('can:manage-own-profile');
+    Route::get('anggota/profile/edit', [AnggotaController::class, 'editMyProfile'])->name('anggota.editMyProfile')->middleware('can:manage-own-profile');
+    Route::patch('anggota/profile', [AnggotaController::class, 'updateMyProfile'])->name('anggota.updateMyProfile')->middleware('can:manage-own-profile');
 });
 
 
@@ -59,26 +69,42 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // BUKU: CRUD Penuh (route create, store, edit, update, destroy)
     // DIDAFTARKAN MANUAL AGAR TIDAK KONFLIK
-    Route::prefix('admin')->middleware(['auth', 'verified', 'role:admin'])->group(function () {
-        Route::get('buku/create', [BukuController::class, 'create'])->name('admin.buku.create');
-        Route::post('buku', [BukuController::class, 'store'])->name('admin.buku.store');
-        Route::get('buku/{buku}/edit', [BukuController::class, 'edit'])->name('admin.buku.edit');
-        Route::put('buku/{buku}', [BukuController::class, 'update'])->name('admin.buku.update');
-        Route::delete('buku/{buku}', [BukuController::class, 'destroy'])->name('admin.buku.destroy');
+    // Gunakan permission-based middleware agar Admin dan Petugas bisa akses
+    Route::prefix('admin')->middleware(['auth', 'verified'])->group(function () {
+        Route::get('buku/create', [BukuController::class, 'create'])->name('admin.buku.create')->middleware('can:create-buku');
+        Route::post('buku', [BukuController::class, 'store'])->name('admin.buku.store')->middleware('can:create-buku');
+        Route::get('buku/{buku}/edit', [BukuController::class, 'edit'])->name('admin.buku.edit')->middleware('can:update-buku');
+        Route::put('buku/{buku}', [BukuController::class, 'update'])->name('admin.buku.update')->middleware('can:update-buku');
+        Route::delete('buku/{buku}', [BukuController::class, 'destroy'])->name('admin.buku.destroy')->middleware('can:delete-buku');
+        Route::get('kategori/create', [KategoriController::class, 'create'])->name('admin.kategori.create')->middleware('can:create-kategori');
+        Route::post('kategori', [KategoriController::class, 'store'])->name('admin.kategori.store')->middleware('can:create-kategori');
+        Route::get('kategori/{kategori}/edit', [KategoriController::class, 'edit'])->name('admin.kategori.edit')->middleware('can:update-kategori');
+        Route::put('kategori/{kategori}', [KategoriController::class, 'update'])->name('admin.kategori.update')->middleware('can:update-kategori');
+        Route::delete('kategori/{kategori}', [KategoriController::class, 'destroy'])->name('admin.kategori.destroy')->middleware('can:delete-kategori');
     });
 
-    // KATEGORI: CRUD
-    Route::resource('kategori', KategoriController::class)->middleware('can:manage-kategori');
+    // KATEGORI: Read-only untuk semua user (index sudah didaftar di group umum)
+    // CRUD untuk kategori sudah didaftar di admin prefix dengan individual permissions
+    // (tidak perlu resource route di sini karena akan konflik dengan admin routes)
 
     // ANGGOTA: Manajemen Anggota
-    Route::resource('anggota', AnggotaController::class)->middleware('can:manage-anggota');
+    // Read routes (index, show) accessible to roles with 'read-anggota' (e.g., petugas)
+    Route::get('anggota', [AnggotaController::class, 'index'])->name('anggota.index')->middleware('can:read-anggota');
+    Route::get('anggota/{anggota}', [AnggotaController::class, 'show'])->name('anggota.show')->middleware('can:read-anggota');
+
+    // Management routes (create/edit/delete) require 'manage-anggota'
+    Route::get('anggota/create', [AnggotaController::class, 'create'])->name('anggota.create')->middleware('can:manage-anggota');
+    Route::post('anggota', [AnggotaController::class, 'store'])->name('anggota.store')->middleware('can:manage-anggota');
+    Route::get('anggota/{anggota}/edit', [AnggotaController::class, 'edit'])->name('anggota.edit')->middleware('can:manage-anggota');
+    Route::put('anggota/{anggota}', [AnggotaController::class, 'update'])->name('anggota.update')->middleware('can:manage-anggota');
+    Route::delete('anggota/{anggota}', [AnggotaController::class, 'destroy'])->name('anggota.destroy')->middleware('can:manage-anggota');
+
     Route::post('anggota/{anggota}/toggle-status', [AnggotaController::class, 'toggleStatus'])->name('anggota.toggleStatus')->middleware('can:manage-anggota');
 
-    // PEMINJAMAN: CRUD Admin (Index, Show, Edit, Update, Destroy)
-    Route::resource('peminjaman', PeminjamanController::class)->except(['create', 'store'])->middleware('can:read-peminjaman');
+    // PEMINJAMAN: CRUD handled in admin prefix with appropriate permissions per route
+    // (create/store remain available to mahasiswa via earlier routes)
 
-    // PENGEMBALIAN: CRUD Admin
-    Route::resource('pengembalian', PengembalianController::class)->middleware('can:read-pengembalian');
+    // PENGEMBALIAN: CRUD handled in admin prefix with appropriate permissions per route
 
     // TRANSAKSI LOGIC (Diproses Petugas dan Admin - Approve/Kembalikan)
     Route::get('transaksi', [TransaksiController::class, 'index'])->name('transaksi.index')->middleware('can:manage-transaksi');
