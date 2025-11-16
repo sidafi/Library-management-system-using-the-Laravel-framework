@@ -1,3 +1,53 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Base */
+@layer base {
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+      Roboto, "Helvetica Neue", Arial, sans-serif;
+    @apply bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100;
+  }
+}
+
+/* Components */
+@layer components {
+  .card {
+    @apply rounded-xl p-5 bg-white shadow-md;
+  }
+
+  .stat-card {
+    @apply rounded-xl p-6 bg-primary-600 text-white shadow-lg transition-transform hover:-translate-y-1;
+  }
+
+  .nav-link {
+    @apply block px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 hover:bg-primary-100;
+  }
+
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148,163,184,.6) rgba(241,245,249,1);
+  }
+
+  .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+  .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(148,163,184,.5);
+    border-radius: 999px;
+  }
+}
+
+/* Animation util */
+@layer utilities {
+  .animate-fade-in {
+    animation: fadeIn .5s ease-out both;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
